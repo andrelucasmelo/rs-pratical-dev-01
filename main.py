@@ -1,4 +1,5 @@
 import json
+import os
 
 
 def main():
@@ -19,12 +20,15 @@ def main():
             apagar_contato()
         if entrada == "0":
                 break
-        pass
+        else:
+            input("\nOpção invalida. Pressione uma tela para continuar: ")
+            pass
 
     print("Agenda encerrada")
 
 
 def show_menu_principal() -> int:
+    limpar_terminal()
     print("##### MENU #####")
     print()
     print("1 - Listar contatos")
@@ -39,16 +43,18 @@ def show_menu_principal() -> int:
     return opcao
 
 def listar_contatos(favorito):
+    limpar_terminal()
+
     print("Listando contatos: \n")
     i = 0
     for line in contatos:
         if favorito:
             if line['favorito'] == False:
-                return None
+                continue
         imprimir_contato(line, i)
         i+=1
 
-    input("\n\n FIM - Pressione qualquer tecla para continuar")
+    input("\n\nFIM - Pressione qualquer tecla para continuar")
 
 def imprimir_contato(contato, i):
     print(f"Nome: {contato['nome']} \nTel:{contato['telefone']} \n" \
@@ -62,6 +68,7 @@ def imprimir_favorito(status):
         return "[ ]"
     
 def adicionar_contato():
+    limpar_terminal()
     print("Adicionando um novo contato: \n\n")
 
     nome, telefone, email, favorito = inserir_dados_contato()
@@ -102,7 +109,7 @@ def formatar_dados(nome, telefone, email, favorito):
 
 
 def editar_contato():
-    
+    limpar_terminal()
     indice = int(input("Digite o número de indice do contato para editar: "))
     
     print("\nEditando Contato: \n")
@@ -130,6 +137,7 @@ def editar_contato():
         pass
 
 def apagar_contato():
+    limpar_terminal()
     indice = int(input("Digite o número de indice do contato para apagar: "))
 
     print("\nDados do Contato a Remover: \n")
@@ -147,8 +155,6 @@ def apagar_contato():
         pass
     
 
-
-
 def carregar_dados():
     with open('agenda.txt', "r") as agenda:
         for line in agenda:
@@ -161,6 +167,9 @@ def gravar_dados():
         for line in contatos:
             agenda.write(json.dumps(line)+"\n")
         agenda.close()
+
+def limpar_terminal():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
 if __name__ == '__main__':
     contatos = []
