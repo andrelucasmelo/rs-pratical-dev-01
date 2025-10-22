@@ -13,6 +13,10 @@ def main():
             listar_contatos(True)
         if entrada == "3":
             adicionar_contato()
+        if entrada == "4":
+            editar_contato()
+        if entrada == "5":
+            apagar_contato()
         if entrada == "0":
                 break
         pass
@@ -39,17 +43,17 @@ def listar_contatos(favorito):
     i = 0
     for line in contatos:
         if favorito:
-            if not line['favorito']:
-                pass
+            if line['favorito'] == False:
+                return None
         imprimir_contato(line, i)
-    i+=1
+        i+=1
 
     input("\n\n FIM - Pressione qualquer tecla para continuar")
 
 def imprimir_contato(contato, i):
     print(f"Nome: {contato['nome']} \nTel:{contato['telefone']} \n" \
           f"Email:{contato['email']} \nFavorito⭐:{imprimir_favorito(contato['favorito'])}\n" \
-            f"Indice: {i}")
+            f"Indice: {i}\n")
 
 def imprimir_favorito(status):
     if status:
@@ -60,10 +64,7 @@ def imprimir_favorito(status):
 def adicionar_contato():
     print("Adicionando um novo contato: \n\n")
 
-    nome = input("Adicione o nome do novo contato: ")
-    telefone = input("Adicione o telefone do novo contato: ")
-    email = input("Adicione o email do novo contato: ")
-    favorito = favoritar_contato()
+    nome, telefone, email, favorito = inserir_dados_contato()
 
     contatos.append(formatar_dados(nome, telefone, email, favorito))
     gravar_dados()
@@ -83,6 +84,14 @@ def favoritar_contato():
             pass
     return favorito
 
+def inserir_dados_contato():
+    nome = input("Adicione o nome do novo contato: ")
+    telefone = input("Adicione o telefone do novo contato: ")
+    email = input("Adicione o email do novo contato: ")
+    favorito = favoritar_contato()
+
+    return nome, telefone, email, favorito
+
 def formatar_dados(nome, telefone, email, favorito):
     return {
         "nome": nome,
@@ -90,6 +99,55 @@ def formatar_dados(nome, telefone, email, favorito):
         "email": email,
         "favorito": favorito
     }    
+
+
+def editar_contato():
+    
+    indice = int(input("Digite o número de indice do contato para editar: "))
+    
+    print("\nEditando Contato: \n")
+
+    imprimir_contato(contatos[indice], indice)
+
+    while(True):
+        print("\n###### Edição de dados: ######\n")
+        nome, telefone, email, favorito = inserir_dados_contato()
+
+        print("Verifique se os dados estão corretos: \n")
+
+        editing_data = {
+        "nome": nome,
+        "telefone": telefone,
+        "email": email,
+        "favorito": favorito
+    }
+        imprimir_contato(editing_data, 0)
+
+        entrada = input("\nDeseja gravar os dados? (Sim ou Não): ")
+        if entrada == "Sim" or entrada == "sim":
+            contatos[indice] = formatar_dados(nome, telefone, email, favorito)
+            break
+        pass
+
+def apagar_contato():
+    indice = int(input("Digite o número de indice do contato para apagar: "))
+
+    print("\nDados do Contato a Remover: \n")
+
+    imprimir_contato(contatos[indice], indice)
+
+    entrada = input("\nDeseja remover este contato? (Sim ou Não): ")
+    
+    if entrada == "Sim" or entrada == "sim":
+        contatos.pop(indice)
+        gravar_dados()
+        pass
+    else:
+        input("\nDados mantidos. Pressione uma tecla para continuar. ")
+        pass
+    
+
+
 
 def carregar_dados():
     with open('agenda.txt', "r") as agenda:
@@ -101,7 +159,7 @@ def carregar_dados():
 def gravar_dados():
     with open('agenda.txt', 'w') as agenda:
         for line in contatos:
-            agenda.write(json.dumps(line))
+            agenda.write(json.dumps(line)+"\n")
         agenda.close()
 
 if __name__ == '__main__':
